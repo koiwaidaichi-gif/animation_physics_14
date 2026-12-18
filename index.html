@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自由端反射・固定端反射インタラクティブ教材</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --incident: #2563eb;   /* 入射波：青 */
+      --reflected: #dc2626;  /* 反射波：赤 */
+      --resultant: #059669;  /* 合成波：緑 */
+      --virtual: #7c3aed;    /* 折り返し波イメージ：紫 */
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      touch-action: pan-y;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .mode-btn:active {
+      transform: scale(0.97);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button.ctrl {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-height: 50px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      touch-action: manipulation;
+    }
+
+    button.ctrl:hover {
+      background: var(--surface-alt);
+    }
+
+    button.ctrl:active {
+      transform: scale(0.97);
+    }
+
+    button.ctrl.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.ctrl.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.ctrl.active-toggle {
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .slider-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      min-height: 52px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .slider-box input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 170px;
+      height: 32px;
+      background: transparent;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .slider-box input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .slider-box input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      margin-top: -10px;
+    }
+
+    .slider-box input[type="range"]::-moz-range-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .slider-box input[type="range"]::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+
+    .sub-controls {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.94rem;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid transparent;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+
+    .toggle-label:active {
+      transform: scale(0.98);
+      border-color: var(--primary);
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .sub-controls {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch.dashed {
+      height: 0;
+      border-top: 3px dashed var(--reflected);
+    }
+
+    .swatch.dotted {
+      height: 0;
+      border-top: 2px dotted var(--virtual);
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .canvas-grid.compare {
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    }
+
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sim-header {
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sim-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .sim-badge {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-free {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-fixed {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      background: #fafcff;
+      touch-action: pan-y;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .telemetry {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #fcfdff;
+    }
+
+    .telemetry strong {
+      color: var(--text);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .guide-card.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .guide-card h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-card ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.98rem;
+    }
+
+    .guide-card li {
+      margin-bottom: 8px;
+    }
+
+    .rule-lead {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      margin-top: 6px;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      border: 1px solid var(--border);
+      padding: 10px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .canvas-caption {
+      padding: 8px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+    @media (max-width: 1024px) and (orientation: portrait) {
+      #canvasGrid {
+        position: sticky;
+        top: 84px;
+        z-index: 8;
+      }
+      .canvas-wrap {
+        height: 290px;
+      }
+    }
+
+    @media (min-width: 768px) and (max-width: 1280px) {
+      .controls-grid {
+        gap: 12px;
+      }
+      .slider-box input[type="range"] {
+        width: 190px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrap {
+        height: 260px;
+      }
+      .slider-box input[type="range"] {
+        width: 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>波の反射ラボ（自由端反射・固定端反射）</h1>
+        <div class="subtitle">高校物理「波動」— 入射波・反射波・合成波の重ね合わせを可視化</div>
+      </div>
+      <div class="mode-tabs" role="tablist" aria-label="反射モード切り替え">
+        <button class="mode-btn active" data-mode="free" role="tab">自由端反射</button>
+        <button class="mode-btn" data-mode="fixed" role="tab">固定端反射</button>
+        <button class="mode-btn" data-mode="compare" role="tab">並べて比較</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- コントロールパネル -->
+    <section class="panel" aria-label="操作パネル">
+      <div class="controls-grid">
+        <div class="btn-group">
+          <button id="playPauseBtn" class="ctrl primary">⏸ 一時停止</button>
+          <button id="stepBtn" class="ctrl">⏭ 1ステップ送り</button>
+          <button id="resetBtn" class="ctrl">↺ リセット</button>
+          <button id="slowBtn" class="ctrl">🐢 スロー: OFF</button>
+        </div>
+
+        <div class="btn-group">
+          <button id="pulseUpBtn" class="ctrl">▲ 山パルス発射</button>
+          <button id="pulseDownBtn" class="ctrl">▼ 谷パルス発射</button>
+          <button id="waveTypeBtn" class="ctrl">〜 連続波モード</button>
+        </div>
+
+        <div class="slider-box">
+          <label for="speedSlider">再生速度</label>
+          <input id="speedSlider" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+          <span id="speedValue">1.0x</span>
+        </div>
+      </div>
+
+      <div class="sub-controls">
+        <div class="toggles">
+          <label class="toggle-label">
+            <input type="checkbox" id="showIncident" checked />
+            入射波
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="showReflected" checked />
+            反射波
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="showResultant" checked />
+            合成波
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="showVirtual" checked />
+            折り返し波イメージ（重ね合わせ補助）
+          </label>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background: var(--incident);"></span>入射波</span>
+          <span class="legend-item"><span class="swatch dashed"></span>反射波</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--resultant); height: 5px;"></span>合成波</span>
+          <span class="legend-item"><span class="swatch dotted"></span>折り返し波</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Canvas表示エリア -->
+    <section id="canvasGrid" class="canvas-grid">
+      <div id="cardFree" class="sim-card">
+        <div class="sim-header">
+          <span class="sim-title">自由端反射（端＝腹）</span>
+          <span class="sim-badge badge-free">山は山のまま返る・最大2倍</span>
+        </div>
+        <div class="canvas-caption" id="captionFree">
+          <strong>ルール：</strong>山は山のまま返る（位相は変わらない） ／ <strong>端：</strong>大きく揺れる
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvasFree"></canvas>
+        </div>
+        <div class="telemetry" id="telemetryFree"></div>
+      </div>
+
+      <div id="cardFixed" class="sim-card" style="display: none;">
+        <div class="sim-header">
+          <span class="sim-title">固定端反射（端＝節）</span>
+          <span class="sim-badge badge-fixed">山は谷に反転・変位は常に0</span>
+        </div>
+        <div class="canvas-caption" id="captionFixed">
+          <strong>ルール：</strong>山は谷になって返る（上下が逆になる） ／ <strong>端：</strong>いつも 0
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvasFixed"></canvas>
+        </div>
+        <div class="telemetry" id="telemetryFixed"></div>
+      </div>
+    </section>
+
+    <!-- 解説パネル -->
+    <section class="guide-grid" aria-label="物理解説">
+      <div id="guideFree" class="guide-card is-active">
+        <h2>🟡 自由端反射（リングが上下に動ける端）</h2>
+        <p class="rule-lead">ルール：山は山のまま返る（位相は変わらない）</p>
+        <ul>
+          <li><strong>端の動き：</strong>波が来ると大きく揺れる（腹になる）。</li>
+          <li><strong>作図のコツ：</strong>仮想の波を<strong>そのまま折り返し</strong>て、入射波と足し合わせる。</li>
+        </ul>
+        <div class="formula">y_refl(x, t) = y_inc(2L - x, t)  （端 x = L で ∂y/∂x = 0）</div>
+      </div>
+
+      <div id="guideFixed" class="guide-card">
+        <h2>🔴 固定端反射（壁にしっかり固定された端）</h2>
+        <p class="rule-lead">ルール：山は谷になって返る（上下が反転する＝逆になる）</p>
+        <ul>
+          <li><strong>端の動き：</strong>常に高さ <code>0</code> のまま動かない（節になる）。</li>
+          <li><strong>作図のコツ：</strong>仮想の波を<strong>上下反転してから折り返し</strong>、入射波と足し合わせる。</li>
+        </ul>
+        <div class="formula">y_refl(x, t) = -y_inc(2L - x, t)  （端 x = L で y = 0）</div>
+      </div>
+
+      <div id="guideCompare" class="guide-card">
+        <h2>📊 比較表＆観察のポイント</h2>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th>自由端反射</th>
+              <th>固定端反射</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>反射波の向き</strong></td>
+              <td>同じ向き（山→山、谷→谷）</td>
+              <td>逆向き（山→谷、谷→山）</td>
+            </tr>
+            <tr>
+              <td><strong>端の変位</strong></td>
+              <td>大きくなる（最大2倍）</td>
+              <td>いつも <code>0</code></td>
+            </tr>
+            <tr>
+              <td><strong>作図の折り返し</strong></td>
+              <td>そのまま折り返す</td>
+              <td>上下反転＋折り返す</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul style="margin-top: 10px;">
+          <li><strong>折り返し波イメージ</strong>をオンにすると、作図のコツがそのまま動いて見えます。</li>
+          <li><strong>1ステップ送り</strong>で反射の瞬間を止め、端の変位を確認しましょう。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 物理パラメータ（正規化座標系: x ∈ [0, 1], 反射端 x = L = 0.86）
+      // =========================================================
+      const L = 0.86;                 // 反射端の位置
+      const WAVE_SPEED = 0.22;        // 波の速さ（単位/秒）
+      const AMP = 56;                 // 入射波の振幅 (px)
+      const PULSE_WIDTH = 0.085;      // パルスの半値幅スケール
+      const CONTINUOUS_K = 2 * Math.PI * 2.2; // 連続波の波数
+
+      // アプリケーション状態
+      const state = {
+        mode: 'free',           // 'free' | 'fixed' | 'compare'
+        playing: true,
+        slow: false,
+        speed: 1.0,
+        waveMode: 'pulse',      // 'pulse' | 'continuous'
+        time: 0,
+        pulses: [               // { t0: 発射時刻, polarity: +1(山) | -1(谷) }
+          { t0: 0.0, polarity: 1 }
+        ],
+        showIncident: true,
+        showReflected: true,
+        showResultant: true,
+        showVirtual: true
+      };
+
+      // DOM参照
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const canvasGrid = document.getElementById('canvasGrid');
+      const cardFree = document.getElementById('cardFree');
+      const cardFixed = document.getElementById('cardFixed');
+      const guideFree = document.getElementById('guideFree');
+      const guideFixed = document.getElementById('guideFixed');
+      const guideCompare = document.getElementById('guideCompare');
+      const canvasFree = document.getElementById('canvasFree');
+      const canvasFixed = document.getElementById('canvasFixed');
+      const telemetryFree = document.getElementById('telemetryFree');
+      const telemetryFixed = document.getElementById('telemetryFixed');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const stepBtn = document.getElementById('stepBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const slowBtn = document.getElementById('slowBtn');
+      const pulseUpBtn = document.getElementById('pulseUpBtn');
+      const pulseDownBtn = document.getElementById('pulseDownBtn');
+      const waveTypeBtn = document.getElementById('waveTypeBtn');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedValue = document.getElementById('speedValue');
+
+      const showIncidentEl = document.getElementById('showIncident');
+      const showReflectedEl = document.getElementById('showReflected');
+      const showResultantEl = document.getElementById('showResultant');
+      const showVirtualEl = document.getElementById('showVirtual');
+
+      // =========================================================
+      // 物理計算関数
+      // =========================================================
+      function gaussianPulse(u, polarity) {
+        if (Math.abs(u) > PULSE_WIDTH * 4.5) return 0;
+        return polarity * Math.exp(-Math.pow(u / PULSE_WIDTH, 2));
+      }
+
+      /**
+       * 入射波（右向きに進む波）の正規化変位（-1 ~ +1）
+       */
+      function evalIncident(x, t) {
+        if (state.waveMode === 'continuous') {
+          const phase = CONTINUOUS_K * (x - WAVE_SPEED * t);
+          // 先頭がx=0から進むようにエンベロープを少し付ける（初期の自然さ）
+          if (x > WAVE_SPEED * t) return 0;
+          return Math.sin(phase);
+        }
+        let sum = 0;
+        for (const p of state.pulses) {
+          const center = WAVE_SPEED * (t - p.t0);
+          sum += gaussianPulse(x - center, p.polarity);
+        }
+        return sum;
+      }
+
+      /**
+       * 反射波（左向きに進む波、x <= L の領域に存在）
+       * 自由端: sign = +1, 固定端: sign = -1
+       */
+      function evalReflected(x, t, isFree) {
+        if (x > L) return 0;
+        const sign = isFree ? 1 : -1;
+        const xMirror = 2 * L - x;
+
+        if (state.waveMode === 'continuous') {
+          const distTraveled = WAVE_SPEED * t;
+          if (xMirror > distTraveled) return 0;
+          return sign * Math.sin(CONTINUOUS_K * (xMirror - distTraveled));
+        }
+
+        let sum = 0;
+        for (const p of state.pulses) {
+          const center = WAVE_SPEED * (t - p.t0);
+          sum += sign * gaussianPulse(xMirror - center, p.polarity);
+        }
+        return sum;
+      }
+
+      /**
+       * 折り返し波イメージ（x > L の仮想領域に表示する透過波イメージ）
+       */
+      function evalVirtual(x, t, isFree) {
+        const sign = isFree ? 1 : -1;
+        const xMirror = 2 * L - x;
+        if (state.waveMode === 'continuous') {
+          const distTraveled = WAVE_SPEED * t;
+          if (xMirror > distTraveled) return 0;
+          return sign * Math.sin(CONTINUOUS_K * (xMirror - distTraveled));
+        }
+        let sum = 0;
+        for (const p of state.pulses) {
+          const center = WAVE_SPEED * (t - p.t0);
+          sum += sign * gaussianPulse(xMirror - center, p.polarity);
+        }
+        return sum;
+      }
+
+      // =========================================================
+      // Canvas描画
+      // =========================================================
+      function resizeCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.max(1, Math.round(rect.width * dpr));
+        const targetH = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        return { width: rect.width, height: rect.height, dpr };
+      }
+
+      function drawWavePath(ctx, points, color, lineWidth, dash = [], alpha = 1) {
+        if (points.length === 0) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.setLineDash(dash);
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(points[0].px, points[0].py);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].px, points[i].py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderSimulation(canvas, telemetryEl, isFree) {
+        const { width, height, dpr } = resizeCanvas(canvas);
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const padLeft = 24;
+        const padRight = 24;
+        const plotW = width - padLeft - padRight;
+        const centerY = height * 0.52;
+
+        const toPx = (xNorm) => padLeft + xNorm * plotW;
+        const toPy = (yNorm) => centerY - yNorm * AMP;
+
+        // 背景グリッド
+        ctx.clearRect(0, 0, width, height);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, centerY);
+        ctx.lineTo(padLeft + plotW, centerY);
+        ctx.stroke();
+
+        // 反射端座標
+        const wallX = toPx(L);
+
+        // 仮想領域（x > L）の薄い背景
+        ctx.fillStyle = 'rgba(124, 58, 237, 0.04)';
+        ctx.fillRect(wallX, 12, width - padRight - wallX, height - 24);
+
+        // ラベル：媒質側 / 仮想領域
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px sans-serif';
+        ctx.fillText('媒質（入射・反射）', padLeft + 4, 24);
+        ctx.fillStyle = '#7c3aed';
+        ctx.fillText(
+          isFree ? '仮想波：そのまま折り返す' : '仮想波：上下反転して折り返す',
+          Math.min(wallX + 8, width - 175),
+          24
+        );
+
+        // 端の描画（自由端：ガイド柱＆リング / 固定端：壁）
+        if (isFree) {
+          // ガイド柱
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(wallX, 28);
+          ctx.lineTo(wallX, height - 20);
+          ctx.stroke();
+
+          // 腹マーク
+          ctx.fillStyle = '#d97706';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText('腹（自由端）', wallX - 28, 20);
+        } else {
+          // 固定壁（ハッチング付き）
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(wallX, 28, 16, height - 48);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(wallX, 28);
+          ctx.lineTo(wallX, height - 20);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.5;
+          for (let hy = 34; hy < height - 20; hy += 10) {
+            ctx.beginPath();
+            ctx.moveTo(wallX, hy);
+            ctx.lineTo(wallX + 14, hy - 8);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText('節（固定端）', wallX - 28, 20);
+        }
+
+        // サンプル点生成
+        const steps = 260;
+        const incPts = [];
+        const reflPts = [];
+        const resPts = [];
+        const virtPts = [];
+
+        let boundaryInc = 0;
+        let boundaryRefl = 0;
+        let boundaryRes = 0;
+
+        for (let i = 0; i <= steps; i++) {
+          const xNorm = i / steps;
+          const px = toPx(xNorm);
+
+          const inc = evalIncident(xNorm, state.time);
+          const refl = evalReflected(xNorm, state.time, isFree);
+          const virt = evalVirtual(xNorm, state.time, isFree);
+
+          if (xNorm <= L) {
+            incPts.push({ px, py: toPy(inc) });
+            reflPts.push({ px, py: toPy(refl) });
+            resPts.push({ px, py: toPy(inc + refl) });
+          } else {
+            virtPts.push({ px, py: toPy(virt) });
+          }
+        }
+
+        // 端（x = L）での正確な値
+        boundaryInc = evalIncident(L, state.time);
+        boundaryRefl = evalReflected(L, state.time, isFree);
+        boundaryRes = isFree ? boundaryInc + boundaryRefl : 0;
+
+        // 描画順：折り返し波 -> 入射波 -> 反射波 -> 合成波
+        if (state.showVirtual) {
+          drawWavePath(ctx, virtPts, '#7c3aed', 2, [3, 4], 0.65);
+        }
+        if (state.showIncident) {
+          drawWavePath(ctx, incPts, '#2563eb', 2, [], 0.75);
+        }
+        if (state.showReflected) {
+          drawWavePath(ctx, reflPts, '#dc2626', 2.2, [7, 5], 0.85);
+        }
+        if (state.showResultant) {
+          drawWavePath(ctx, resPts, '#059669', 3.6, [], 0.98);
+        }
+
+        // 端のリング／固定点マーカー
+        const endY = toPy(boundaryRes);
+        if (isFree) {
+          ctx.beginPath();
+          ctx.arc(wallX, endY, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#fef3c7';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#d97706';
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(wallX, centerY, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#dc2626';
+          ctx.fill();
+        }
+
+        // テレメトリ更新
+        if (telemetryEl) {
+          telemetryEl.innerHTML =
+            `<span>時刻 t: <strong>${state.time.toFixed(2)} s</strong></span>` +
+            `<span>端の入射: <strong>${boundaryInc.toFixed(2)} A</strong></span>` +
+            `<span>端の反射: <strong>${boundaryRefl.toFixed(2)} A</strong></span>` +
+            `<span>端の合成変位: <strong>${boundaryRes.toFixed(2)} A</strong></span>`;
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================
+      // UI同期とイベントハンドラ
+      // =========================================================
+      function updateModeUI() {
+        modeBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === state.mode);
+        });
+
+        canvasGrid.classList.toggle('compare', state.mode === 'compare');
+        guideFree.classList.toggle('is-active', state.mode === 'free' || state.mode === 'compare');
+        guideFixed.classList.toggle('is-active', state.mode === 'fixed' || state.mode === 'compare');
+        guideCompare.classList.toggle('is-active', state.mode === 'compare');
+
+        if (state.mode === 'free') {
+          cardFree.style.display = '';
+          cardFixed.style.display = 'none';
+        } else if (state.mode === 'fixed') {
+          cardFree.style.display = 'none';
+          cardFixed.style.display = '';
+        } else {
+          cardFree.style.display = '';
+          cardFixed.style.display = '';
+        }
+      }
+
+      function launchPulse(polarity) {
+        state.waveMode = 'pulse';
+        waveTypeBtn.textContent = '〜 連続波モード';
+        state.pulses.push({ t0: state.time, polarity });
+        if (state.pulses.length > 8) {
+          state.pulses.shift();
+        }
+        if (!state.playing) {
+          state.playing = true;
+          playPauseBtn.textContent = '⏸ 一時停止';
+        }
+      }
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          updateModeUI();
+        });
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        state.playing = !state.playing;
+        playPauseBtn.textContent = state.playing ? '⏸ 一時停止' : '▶ 再生';
+      });
+
+      stepBtn.addEventListener('click', () => {
+        state.playing = false;
+        playPauseBtn.textContent = '▶ 再生';
+        state.time += 0.04;
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.time = 0;
+        state.pulses = [{ t0: 0, polarity: state.waveMode === 'pulse' ? 1 : 1 }];
+      });
+
+      slowBtn.addEventListener('click', () => {
+        state.slow = !state.slow;
+        slowBtn.textContent = state.slow ? '🐢 スロー: ON' : '🐢 スロー: OFF';
+        slowBtn.classList.toggle('active-toggle', state.slow);
+      });
+
+      pulseUpBtn.addEventListener('click', () => launchPulse(1));
+      pulseDownBtn.addEventListener('click', () => launchPulse(-1));
+
+      waveTypeBtn.addEventListener('click', () => {
+        if (state.waveMode === 'pulse') {
+          state.waveMode = 'continuous';
+          waveTypeBtn.textContent = '▲ パルスモードに戻す';
+          waveTypeBtn.classList.add('active-toggle');
+          state.time = 0;
+        } else {
+          state.waveMode = 'pulse';
+          waveTypeBtn.textContent = '〜 連続波モード';
+          waveTypeBtn.classList.remove('active-toggle');
+          state.time = 0;
+          state.pulses = [{ t0: 0, polarity: 1 }];
+        }
+      });
+
+      speedSlider.addEventListener('input', () => {
+        state.speed = parseFloat(speedSlider.value);
+        speedValue.textContent = `${state.speed.toFixed(1)}x`;
+      });
+
+      showIncidentEl.addEventListener('change', () => (state.showIncident = showIncidentEl.checked));
+      showReflectedEl.addEventListener('change', () => (state.showReflected = showReflectedEl.checked));
+      showResultantEl.addEventListener('change', () => (state.showResultant = showResultantEl.checked));
+      showVirtualEl.addEventListener('change', () => (state.showVirtual = showVirtualEl.checked));
+
+      // タブレット向け：Canvas上での横スワイプによる時間スクラブ（コマ送り補助）
+      function attachTouchScrub(canvas) {
+        let lastTouchX = null;
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            lastTouchX = e.touches[0].clientX;
+            state.playing = false;
+            playPauseBtn.textContent = '▶ 再生';
+          }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length !== 1 || lastTouchX === null) return;
+          const dx = e.touches[0].clientX - lastTouchX;
+          lastTouchX = e.touches[0].clientX;
+          state.time = Math.max(0, state.time + dx * 0.004);
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+          lastTouchX = null;
+        }, { passive: true });
+      }
+
+      attachTouchScrub(canvasFree);
+      attachTouchScrub(canvasFixed);
+
+      // =========================================================
+      // アニメーションループ
+      // =========================================================
+      let lastTimestamp = null;
+
+      function loop(timestamp) {
+        if (lastTimestamp === null) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        if (state.playing) {
+          const factor = state.slow ? 0.25 : 1.0;
+          state.time += dt * state.speed * factor;
+        }
+
+        if (state.mode === 'free' || state.mode === 'compare') {
+          renderSimulation(canvasFree, telemetryFree, true);
+        }
+        if (state.mode === 'fixed' || state.mode === 'compare') {
+          renderSimulation(canvasFixed, telemetryFixed, false);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      updateModeUI();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
