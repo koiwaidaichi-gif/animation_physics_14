@@ -429,12 +429,59 @@
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 10px 14px;
       background: #fcfdff;
     }
 
-    .telemetry strong {
+    .telemetry-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-item strong,
+    .telemetry-value {
       color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-grid.compare .telemetry {
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+    }
+
+    .canvas-grid.compare .telemetry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 2px 6px;
+      min-width: fit-content;
+    }
+
+    .canvas-grid.compare .telemetry-item--resultant {
+      flex-shrink: 0;
+      min-width: max-content;
+    }
+
+    @media (max-width: 1024px) {
+      .canvas-grid.compare .telemetry {
+        font-size: 0.74rem;
+        gap: 6px;
+        padding: 8px 10px;
+      }
     }
 
     .guide-grid {
@@ -1002,10 +1049,10 @@
         // テレメトリ更新
         if (telemetryEl) {
           telemetryEl.innerHTML =
-            `<span>時刻 t: <strong>${state.time.toFixed(2)} s</strong></span>` +
-            `<span>端の入射: <strong>${boundaryInc.toFixed(2)} A</strong></span>` +
-            `<span>端の反射: <strong>${boundaryRefl.toFixed(2)} A</strong></span>` +
-            `<span>端の合成変位: <strong>${boundaryRes.toFixed(2)} A</strong></span>`;
+            `<span class="telemetry-item">時刻 t: <strong class="telemetry-value">${state.time.toFixed(2)} s</strong></span>` +
+            `<span class="telemetry-item">端の入射: <strong class="telemetry-value">${boundaryInc.toFixed(2)} A</strong></span>` +
+            `<span class="telemetry-item">端の反射: <strong class="telemetry-value">${boundaryRefl.toFixed(2)} A</strong></span>` +
+            `<span class="telemetry-item telemetry-item--resultant">端の合成変位: <strong class="telemetry-value">${boundaryRes.toFixed(2)} A</strong></span>`;
         }
 
         ctx.restore();
